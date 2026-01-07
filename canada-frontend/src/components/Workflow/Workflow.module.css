@@ -1,0 +1,372 @@
+/* =========================================
+   Premium Workflow Visualization Styles
+   Air Canada HR AI Assistant
+   ========================================= */
+
+.workflowContainer {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.workflowHeader {
+    text-align: center;
+    margin-bottom: var(--spacing-2xl);
+}
+
+.workflowHeader h2 {
+    font-size: var(--text-2xl);
+    color: var(--ac-charcoal);
+    margin-bottom: var(--spacing-sm);
+    letter-spacing: -0.02em;
+}
+
+.workflowHeader p {
+    color: var(--ac-grey);
+    font-size: var(--text-base);
+}
+
+.workflowCard {
+    background: var(--ac-white);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+/* Demo Controls */
+.demoControls {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    background: linear-gradient(135deg, var(--ac-charcoal) 0%, #252525 100%);
+    flex-wrap: wrap;
+}
+
+.demoControls button {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: all var(--transition-fast);
+}
+
+.demoControls button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.demoControls button.active {
+    background: var(--ac-red);
+    border-color: var(--ac-red);
+}
+
+/* Workflow Visual */
+.workflowVisual {
+    padding: var(--spacing-2xl);
+    background: linear-gradient(180deg, var(--ac-off-white) 0%, var(--ac-white) 100%);
+}
+
+.flowSteps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    position: relative;
+}
+
+.flowStep {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-lg);
+    animation: slideIn 0.4s ease-out;
+    animation-fill-mode: both;
+}
+
+.flowStep:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.flowStep:nth-child(2) {
+    animation-delay: 0.08s;
+}
+
+.flowStep:nth-child(3) {
+    animation-delay: 0.16s;
+}
+
+.flowStep:nth-child(4) {
+    animation-delay: 0.24s;
+}
+
+.flowStep:nth-child(5) {
+    animation-delay: 0.32s;
+}
+
+.flowStep:nth-child(6) {
+    animation-delay: 0.4s;
+}
+
+.flowStep:nth-child(7) {
+    animation-delay: 0.48s;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.stepIndicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.stepNumber {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: var(--text-sm);
+    transition: all var(--transition-normal);
+    position: relative;
+    z-index: 1;
+}
+
+.stepNumber.pending {
+    background: var(--ac-grey-lighter);
+    color: var(--ac-grey);
+    border: 2px solid var(--ac-grey-light);
+}
+
+.stepNumber.active {
+    background: linear-gradient(135deg, var(--ac-red) 0%, var(--ac-red-hover) 100%);
+    color: white;
+    border: 2px solid var(--ac-red);
+    box-shadow: 0 0 0 6px var(--ac-red-glow), 0 4px 12px rgba(215, 25, 32, 0.4);
+    animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 6px var(--ac-red-glow), 0 4px 12px rgba(215, 25, 32, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 0 10px rgba(215, 25, 32, 0.1), 0 4px 12px rgba(215, 25, 32, 0.4);
+    }
+}
+
+.stepNumber.completed {
+    background: linear-gradient(135deg, var(--ac-success) 0%, #0D7A3E 100%);
+    color: white;
+    border: 2px solid var(--ac-success);
+    box-shadow: 0 2px 8px rgba(13, 122, 62, 0.3);
+}
+
+.stepNumber.skipped {
+    background: var(--ac-grey-muted);
+    color: var(--ac-grey-light);
+    border: 2px dashed var(--ac-grey-light);
+}
+
+.stepConnector {
+    width: 3px;
+    height: 24px;
+    background: var(--ac-grey-lighter);
+    margin-top: 4px;
+    border-radius: var(--radius-full);
+}
+
+.stepConnector.completed {
+    background: linear-gradient(180deg, var(--ac-success) 0%, var(--ac-success) 100%);
+}
+
+.stepConnector.active {
+    background: linear-gradient(180deg, var(--ac-success) 0%, var(--ac-red) 100%);
+}
+
+.flowStep:last-child .stepConnector {
+    display: none;
+}
+
+.stepContent {
+    flex: 1;
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--ac-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border: 2px solid var(--ac-grey-lighter);
+    transition: all var(--transition-normal);
+}
+
+.stepContent.active {
+    border-color: var(--ac-red);
+    box-shadow: var(--shadow-lg);
+    background: white;
+}
+
+.stepContent.completed {
+    border-color: var(--ac-success);
+}
+
+.stepHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.stepName {
+    font-weight: 700;
+    font-size: var(--text-base);
+    color: var(--ac-charcoal);
+    letter-spacing: -0.01em;
+}
+
+.stepBadge {
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.stepBadge.ai {
+    background: var(--ac-info-bg);
+    color: var(--ac-info);
+}
+
+.stepBadge.human {
+    background: var(--ac-warning-bg);
+    color: var(--ac-warning);
+}
+
+.stepDescription {
+    font-size: var(--text-sm);
+    color: var(--ac-grey);
+    margin: 0;
+}
+
+/* Decision Node */
+.decisionNode {
+    background: linear-gradient(135deg, var(--ac-success-light) 0%, #E8F5E9 100%) !important;
+    border-left: 4px solid var(--ac-success) !important;
+}
+
+.decisionNode.escalated {
+    background: linear-gradient(135deg, var(--ac-warning-light) 0%, #FFF8E1 100%) !important;
+    border-left-color: var(--ac-warning) !important;
+}
+
+/* Legend */
+.workflowLegend {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-2xl);
+    padding: var(--spacing-lg);
+    border-top: 1px solid var(--ac-grey-lighter);
+    background: var(--ac-off-white);
+}
+
+.legendItem {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: var(--text-sm);
+    color: var(--ac-grey-dark);
+    font-weight: 500;
+}
+
+.legendDot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: var(--shadow-xs);
+}
+
+.legendDot.ai {
+    background: var(--ac-info);
+}
+
+.legendDot.human {
+    background: var(--ac-warning);
+}
+
+.legendDot.completed {
+    background: var(--ac-success);
+}
+
+.legendDot.active {
+    background: var(--ac-red);
+}
+
+/* Status Summary */
+.statusSummary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+    padding: var(--spacing-xl);
+    background: var(--ac-off-white);
+    border-top: 1px solid var(--ac-grey-lighter);
+}
+
+.summaryCard {
+    background: var(--ac-white);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-xl);
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.summaryIcon {
+    font-size: 2rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.summaryValue {
+    font-size: var(--text-xl);
+    font-weight: 800;
+    color: var(--ac-charcoal);
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+}
+
+.summaryLabel {
+    font-size: var(--text-xs);
+    color: var(--ac-grey);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .statusSummary {
+        grid-template-columns: 1fr;
+    }
+
+    .workflowLegend {
+        flex-wrap: wrap;
+        gap: var(--spacing-md);
+    }
+
+    .demoControls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

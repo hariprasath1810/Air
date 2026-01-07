@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microphone Test - Air Canada Voice Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status.info {
+            background: #E3F2FD;
+            color: #1976D2;
+            border: 2px solid #1976D2;
+        }
+
+        .status.success {
+            background: #E8F5E9;
+            color: #388E3C;
+            border: 2px solid #388E3C;
+        }
+
+        .status.error {
+            background: #FFEBEE;
+            color: #C62828;
+            border: 2px solid #C62828;
+        }
+
+        .status.listening {
+            background: linear-gradient(135deg, #FF6B9D 0%, #FFA06B 100%);
+            color: white;
+            border: 2px solid #FF6B9D;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.02); opacity: 0.9; }
+        }
+
+        button {
+            width: 100%;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .mic-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .mic-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .mic-button:active {
+            transform: translateY(0);
+        }
+
+        .mic-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .transcript {
+            background: #F5F5F5;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 100px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .transcript.empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        .logs {
+            background: #1E1E1E;
+            color: #00FF00;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            padding: 15px;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+        }
+
+        .log-entry.error {
+            color: #FF6B6B;
+        }
+
+        .log-entry.success {
+            color: #51CF66;
+        }
+
+        .log-entry.info {
+            color: #74C0FC;
+        }
+
+        .instructions {
+            background: #FFF9C4;
+            border-left: 4px solid #FBC02D;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .instructions strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #F57C00;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Microphone Test</h1>
+        <p class="subtitle">Test if your microphone is working for voice chat</p>
+
+        <div class="instructions">
+            <strong>⚠️ Important Instructions:</strong>
+            <ol>
+                <li>Click "Start Voice Test" below</li>
+                <li>Allow microphone permissions when prompted</li>
+                <li><strong>Speak IMMEDIATELY</strong> after permission is granted</li>
+                <li>Your speech will appear in the transcript box</li>
+            </ol>
+        </div>
+
+        <div id="status" class="status info">
+            Ready to test. Click the button below.
+        </div>
+
+        <div id="transcript" class="transcript empty">
+            Your speech will appear here...
+        </div>
+
+        <button id="micButton" class="mic-button" onclick="toggleRecognition()">
+            🎤 Start Voice Test
+        </button>
+
+        <button onclick="clearLogs()" style="background: #FF6B6B; color: white;">
+            🗑️ Clear Logs
+        </button>
+
+        <div id="logs" class="logs"></div>
+    </div>
+
+    <script>
+        let recognition = null;
+        let isListening = false;
+        const statusDiv = document.getElementById('status');
+        const transcriptDiv = document.getElementById('transcript');
+        const micButton = document.getElementById('micButton');
+        const logsDiv = document.getElementById('logs');
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${timestamp}] ${message}`;
+            logsDiv.appendChild(entry);
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+
+        function updateStatus(message, className) {
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${className}`;
+        }
+
+        function clearLogs() {
+            logsDiv.innerHTML = '';
+            log('Logs cleared', 'info');
+        }
+
+        function initRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (!SpeechRecognition) {
+                updateStatus('❌ Speech Recognition not supported in this browser', 'error');
+                log('Speech Recognition API not available', 'error');
+                log('Please use Google Chrome or Microsoft Edge', 'error');
+                micButton.disabled = true;
+                return null;
+            }
+
+            log('✅ Speech Recognition API is available', 'success');
+            
+            const rec = new SpeechRecognition();
+            rec.continuous = false;
+            rec.interimResults = false;
+            rec.lang = 'en-CA';
+            rec.maxAlternatives = 1;
+
+            rec.onstart = () => {
+                log('✅ Speech recognition STARTED', 'success');
+                updateStatus('🎤 Listening... Speak now!', 'listening');
+                micButton.textContent = '⏹️ Stop Listening';
+                isListening = true;
+            };
+
+            rec.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const confidence = (event.results[0][0].confidence * 100).toFixed(1);
+                
+                log(`✅ Transcript received: "${transcript}" (${confidence}% confidence)`, 'success');
+                transcriptDiv.textContent = `"${transcript}"`;
+                transcriptDiv.className = 'transcript';
+                updateStatus(`✅ Success! Detected: "${transcript}"`, 'success');
+            };
+
+            rec.onerror = (event) => {
+                log(`❌ Error: ${event.error}`, 'error');
+                
+                let errorMessage = '';
+                switch (event.error) {
+                    case 'no-speech':
+                        errorMessage = '⚠️ No speech detected. Try again and speak immediately.';
+                        log('No speech was detected. Make sure to speak immediately after starting.', 'error');
+                        break;
+                    case 'audio-capture':
+                        errorMessage = '❌ No microphone found. Please connect a microphone.';
+                        log('No microphone detected. Check your audio input devices.', 'error');
+                        break;
+                    case 'not-allowed':
+                        errorMessage = '❌ Microphone permission denied. Check browser settings.';
+                        log('Microphone access was denied. Please allow permissions.', 'error');
+                        break;
+                    case 'aborted':
+                        errorMessage = '⚠️ Recognition was aborted.';
+                        log('Recognition was aborted before completion.', 'error');
+                        break;
+                    default:
+                        errorMessage = `❌ Error: ${event.error}`;
+                        log(`Unknown error: ${event.error}`, 'error');
+                }
+                
+                updateStatus(errorMessage, 'error');
+                resetButton();
+            };
+
+            rec.onend = () => {
+                log('🔴 Speech recognition ended', 'info');
+                if (isListening && statusDiv.className.includes('listening')) {
+                    updateStatus('⚠️ Recognition ended without detecting speech', 'error');
+                    log('Ended without result - speak sooner next time!', 'error');
+                }
+                resetButton();
+            };
+
+            return rec;
+        }
+
+        function resetButton() {
+            micButton.textContent = '🎤 Start Voice Test';
+            isListening = false;
+        }
+
+        function toggleRecognition() {
+            if (isListening) {
+                recognition.stop();
+                log('Manually stopped recognition', 'info');
+                return;
+            }
+
+            if (!recognition) {
+                recognition = initRecognition();
+                if (!recognition) return;
+            }
+
+            try {
+                log('Starting speech recognition...', 'info');
+                updateStatus('⏳ Starting... Please wait for "Listening..."', 'info');
+                recognition.start();
+            } catch (error) {
+                log(`❌ Failed to start: ${error.message}`, 'error');
+                updateStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Initialize on page load
+        window.onload = () => {
+            log('Page loaded successfully', 'success');
+            log('Checking for Speech Recognition support...', 'info');
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                log('✅ Browser supports Speech Recognition', 'success');
+                log('Ready to test!', 'success');
+            } else {
+                log('❌ Browser does not support Speech Recognition', 'error');
+                log('Please use Google Chrome or Microsoft Edge', 'error');
+            }
+        };
+    </script>
+</body>
+</html>

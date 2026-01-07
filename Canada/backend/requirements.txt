@@ -1,0 +1,29 @@
+# FastAPI Core
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pydantic-settings
+
+# LangGraph & LangChain
+langgraph
+langchain
+langchain-google-genai
+langchain-core
+
+# Google AI
+google-generativeai
+
+# Utilities
+python-dotenv
+httpx
+aiofiles
+
+# Date/Time
+python-dateutil
+
+# Logging
+structlog
+
+# Speech-to-Text (Whisper)
+openai-whisper
